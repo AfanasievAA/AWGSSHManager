@@ -1,6 +1,6 @@
 ﻿#requires -Version 7.5
 # =============================================================================
-#  ConfigParser.ps1 — AmneziaWG config and JSON response parser
+#  ConfigParser.ps1 - AmneziaWG config and JSON response parser
 #  Version: 0.3
 #  Description: Parses .conf files and JSON responses from manage_amneziawg.sh.
 #               Provides validation, formatting, and utility functions.
@@ -76,8 +76,7 @@ function Get-AWGExpiryStatus {
         if ($ExpiresAt -is [long] -or $ExpiresAt -is [int] -or $ExpiresAt -is [double]) {
             $ts = [long]$ExpiresAt
             if ($ts -gt 0) { $hasExpiry = $true }
-        }
-        elseif ($ExpiresAt -is [string]) {
+        } elseif ($ExpiresAt -is [string]) {
             if ($ExpiresAt -and $ExpiresAt -ne 'null' -and $ExpiresAt -match '^\d+$') {
                 $ts = [long]$ExpiresAt
                 if ($ts -gt 0) { $hasExpiry = $true }
@@ -87,7 +86,7 @@ function Get-AWGExpiryStatus {
 
     if (-not $hasExpiry) {
         return @{
-            Status = 'Permanent'; Text = (Get-String -Key "Status_Permanent")
+            Status = 'Permanent'; Text = (Get-String -Key 'Status_Permanent')
             DaysLeft = $null; HoursLeft = $null; ExpiryDate = $null
             IsExpired = $false; UnixTimestamp = 0
         }
@@ -96,8 +95,7 @@ function Get-AWGExpiryStatus {
     # --- Convert timestamp ---
     try {
         $expiryDate = [DateTimeOffset]::FromUnixTimeSeconds($ts).LocalDateTime
-    }
-    catch {
+    } catch {
         return @{
             Status = 'Unknown'; Text = 'Unknown'
             DaysLeft = $null; HoursLeft = $null; ExpiryDate = $null
@@ -110,7 +108,7 @@ function Get-AWGExpiryStatus {
     # --- Expired ---
     if ($timeLeft.TotalSeconds -le 0) {
         return @{
-            Status = 'Expired'; Text = (Get-String -Key "Status_Expired")
+            Status = 'Expired'; Text = (Get-String -Key 'Status_Expired')
             DaysLeft = 0; HoursLeft = 0; ExpiryDate = $expiryDate
             IsExpired = $true; UnixTimestamp = $ts
         }
@@ -120,11 +118,11 @@ function Get-AWGExpiryStatus {
     if ($timeLeft.TotalHours -le 24) {
         return @{
             Status = 'ExpiringSoon'
-            Text   = '{0:N0} h' -f [Math]::Ceiling($timeLeft.TotalHours)
-            DaysLeft   = [Math]::Ceiling($timeLeft.TotalDays)
-            HoursLeft  = [Math]::Ceiling($timeLeft.TotalHours)
+            Text = '{0:N0} h' -f [Math]::Ceiling($timeLeft.TotalHours)
+            DaysLeft = [Math]::Ceiling($timeLeft.TotalDays)
+            HoursLeft = [Math]::Ceiling($timeLeft.TotalHours)
             ExpiryDate = $expiryDate
-            IsExpired  = $false
+            IsExpired = $false
             UnixTimestamp = $ts
         }
     }
@@ -132,11 +130,11 @@ function Get-AWGExpiryStatus {
     # --- Active ---
     return @{
         Status = 'Active'
-        Text   = '{0:N0} d' -f [Math]::Floor($timeLeft.TotalDays)
-        DaysLeft   = [Math]::Floor($timeLeft.TotalDays)
-        HoursLeft  = $null
+        Text = '{0:N0} d' -f [Math]::Floor($timeLeft.TotalDays)
+        DaysLeft = [Math]::Floor($timeLeft.TotalDays)
+        HoursLeft = $null
         ExpiryDate = $expiryDate
-        IsExpired  = $false
+        IsExpired = $false
         UnixTimestamp = $ts
     }
 }
@@ -156,8 +154,8 @@ function Format-Bytes {
     if ($Bytes -lt 0) { return '0 B' }
 
     $units = @('B', 'KB', 'MB', 'GB', 'TB', 'PB')
-    $size  = [double]$Bytes
-    $i     = 0
+    $size = [double]$Bytes
+    $i = 0
 
     while ($size -ge 1024 -and $i -lt $units.Count - 1) {
         $size /= 1024
@@ -173,7 +171,7 @@ function Get-AWGStatusDisplay {
         Converts machine-stable status_code to text and level for GUI.
     .DESCRIPTION
         IMPORTANT: accepts status_code (active, recent, ...), NOT the
-        localized status field ("Active"/"Активен") — the latter depends
+        localized status field ("Active"/"Активен") - the latter depends
         on server language and is not suitable for logic.
     .OUTPUTS
         PSCustomObject: StatusCode, Text, Level
@@ -182,29 +180,29 @@ function Get-AWGStatusDisplay {
     param([string]$StatusCode)
 
     $map = @{
-        'active'       = @{ Text = (Get-String -Key "Status_Active");       Level = 'Ok' }
-        'recent'       = @{ Text = (Get-String -Key "Status_Recent");       Level = 'Info' }
-        'inactive'     = @{ Text = (Get-String -Key "Status_Inactive");     Level = 'Warn' }
-        'no_handshake' = @{ Text = (Get-String -Key "Status_NoHandshake"); Level = 'Warn' }
-        'key_error'    = @{ Text = (Get-String -Key "Status_KeyError");    Level = 'Error' }
-        'no_data'      = @{ Text = (Get-String -Key "Status_NoData");      Level = 'Neutral' }
+        'active' = @{ Text = (Get-String -Key 'Status_Active'); Level = 'Ok' }
+        'recent' = @{ Text = (Get-String -Key 'Status_Recent'); Level = 'Info' }
+        'inactive' = @{ Text = (Get-String -Key 'Status_Inactive'); Level = 'Warn' }
+        'no_handshake' = @{ Text = (Get-String -Key 'Status_NoHandshake'); Level = 'Warn' }
+        'key_error' = @{ Text = (Get-String -Key 'Status_KeyError'); Level = 'Error' }
+        'no_data' = @{ Text = (Get-String -Key 'Status_NoData'); Level = 'Neutral' }
         # Local codes (computed in GUI, not from server)
-        'expired'      = @{ Text = (Get-String -Key "Status_Expired");      Level = 'Error' }
-        'permanent'    = @{ Text = (Get-String -Key "Status_Permanent");    Level = 'Neutral' }
+        'expired' = @{ Text = (Get-String -Key 'Status_Expired'); Level = 'Error' }
+        'permanent' = @{ Text = (Get-String -Key 'Status_Permanent'); Level = 'Neutral' }
     }
 
     if ($map.ContainsKey($StatusCode)) {
         return [PSCustomObject]@{
             StatusCode = $StatusCode
-            Text       = $map[$StatusCode].Text
-            Level      = $map[$StatusCode].Level
+            Text = $map[$StatusCode].Text
+            Level = $map[$StatusCode].Level
         }
     }
 
     return [PSCustomObject]@{
         StatusCode = $StatusCode
-        Text       = if ($StatusCode) { $StatusCode } else { '—' }
-        Level      = 'Neutral'
+        Text = if ($StatusCode) { $StatusCode } else { '-' }
+        Level = 'Neutral'
     }
 }
 
@@ -214,7 +212,7 @@ function Get-AWGStatusColor {
         Returns colors for DataGridView by status level from
         Get-AWGStatusDisplay.
     .NOTES
-        Requires System.Drawing loaded — main.ps1 calls
+        Requires System.Drawing loaded - main.ps1 calls
         Add-Type -AssemblyName System.Drawing BEFORE dot-sourcing this file.
     .OUTPUTS
         Hashtable: ForeColor, BackColor ([System.Drawing.Color]).

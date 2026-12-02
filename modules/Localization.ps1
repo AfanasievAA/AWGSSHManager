@@ -1,6 +1,6 @@
 ﻿#requires -Version 7.5
 # =============================================================================
-#  Localization.ps1 — Application localization system
+#  Localization.ps1 - Application localization system
 #  Version: 0.2
 #  Description: Loads language resources, detects system language,
 #               provides translation functions for UI elements.
@@ -8,10 +8,10 @@
 # =============================================================================
 
 # === Constants ===
- $script:LocalizationDir = Join-Path $PSScriptRoot ".." "localization"
- $script:CurrentLanguage = "en"
- $script:Strings = @{}
- $script:AvailableLanguages = @()
+$script:LocalizationDir = Join-Path $PSScriptRoot '..' 'localization'
+$script:CurrentLanguage = 'en'
+$script:Strings = @{}
+$script:AvailableLanguages = @()
 
 # --- Detect system language ---
 function Get-SystemLanguage {
@@ -34,8 +34,8 @@ function Initialize-Localization {
     param(
         [string]$LanguageCode = (Get-SystemLanguage)
     )
-    
-    $enPath = Join-Path $script:LocalizationDir "strings.en.json"
+
+    $enPath = Join-Path $script:LocalizationDir 'strings.en.json'
     if (-not (Test-Path -LiteralPath $enPath)) {
         throw "Critical Error: English localization file (strings.en.json) not found in $script:LocalizationDir"
     }
@@ -44,15 +44,15 @@ function Initialize-Localization {
     $script:Strings = @{}
     $enJson = Get-Content -LiteralPath $enPath -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable
     foreach ($k in $enJson.Keys) { $script:Strings[$k] = $enJson[$k] }
-    
-    $script:CurrentLanguage = "en"
+
+    $script:CurrentLanguage = 'en'
 
     # Scan for available languages (strings.??.json)
-    $script:AvailableLanguages = @("en")
-    $files = Get-ChildItem -Path $script:LocalizationDir -Filter "strings.??.json" -File -ErrorAction SilentlyContinue
+    $script:AvailableLanguages = @('en')
+    $files = Get-ChildItem -Path $script:LocalizationDir -Filter 'strings.??.json' -File -ErrorAction SilentlyContinue
     foreach ($f in $files) {
         $code = $f.BaseName.Split('.')[1]
-        if ($code -ne "en" -and $script:AvailableLanguages -notcontains $code) {
+        if ($code -ne 'en' -and $script:AvailableLanguages -notcontains $code) {
             $script:AvailableLanguages += $code
         }
     }
@@ -71,7 +71,7 @@ function Get-String {
         [Parameter(Mandatory)][string]$Key,
         [object[]]$Params
     )
-    
+
     if ($script:Strings.ContainsKey($Key)) {
         $text = $script:Strings[$Key]
         if ($Params -and $Params.Count -gt 0) {
@@ -81,7 +81,7 @@ function Get-String {
         }
         return $text
     }
-    
+
     # Fallback: return key
     Write-Warning "Missing localization key: $Key"
     return $Key
@@ -98,21 +98,21 @@ function Set-Language {
         [Parameter(Mandatory)][string]$LanguageCode,
         [switch]$ShowWarningIfMissing
     )
-    
-    $enPath = Join-Path $script:LocalizationDir "strings.en.json"
+
+    $enPath = Join-Path $script:LocalizationDir 'strings.en.json'
     if (-not (Test-Path -LiteralPath $enPath)) { return $false }
 
     # Reset to English base
     $script:Strings = @{}
     $enJson = Get-Content -LiteralPath $enPath -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable
     foreach ($k in $enJson.Keys) { $script:Strings[$k] = $enJson[$k] }
-    
-    $script:CurrentLanguage = "en"
-    
-    if ($LanguageCode -eq "en") { return $true }
-    
+
+    $script:CurrentLanguage = 'en'
+
+    if ($LanguageCode -eq 'en') { return $true }
+
     $langPath = Join-Path $script:LocalizationDir "strings.$LanguageCode.json"
-    
+
     if (Test-Path -LiteralPath $langPath) {
         $langJson = Get-Content -LiteralPath $langPath -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable
         # Merge: overwrite English values with specific language values
